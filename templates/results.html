@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Study Plan Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f7fb;
+      --bg-grad: radial-gradient(circle at 0% 10%, #7dd3fc 0%, rgba(125, 211, 252, 0) 35%),
+                 radial-gradient(circle at 96% 0%, #ffd166 0%, rgba(255, 209, 102, 0) 36%),
+                 linear-gradient(140deg, #eef7ff, #fff4e2);
+      --card: rgba(255, 255, 255, 0.87);
+      --ink: #10233e;
+      --muted: #5d7188;
+      --line: #d4e1ef;
+      --head: #dbf0ff;
+      --ok: #1f8d57;
+      --accent: #0f766e;
+      --shadow: 0 18px 38px rgba(16, 35, 62, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Manrope", sans-serif;
+      background: var(--bg-grad);
+      color: var(--ink);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before, body::after {
+      content: "";
+      position: fixed;
+      width: 360px;
+      height: 360px;
+      border-radius: 999px;
+      filter: blur(34px);
+      z-index: -1;
+      opacity: 0.45;
+      animation: drift 9s ease-in-out infinite;
+    }
+    body::before { top: -90px; right: -90px; background: #ff6b6b; }
+    body::after { bottom: -90px; left: -70px; background: #00c2a8; animation-delay: 1.2s; }
+    }
+    .wrap { max-width: 1120px; margin: 30px auto; padding: 0 16px 28px; }
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .hero {
+      background: linear-gradient(120deg, rgba(0, 109, 119, 0.16), rgba(251, 133, 0, 0.18), rgba(230, 57, 70, 0.16));
+      border-color: rgba(230, 57, 70, 0.2);
+    }
+    h1, h2 { margin: 0 0 12px; }
+    h1 { font-family: "Space Grotesk", sans-serif; font-size: 33px; letter-spacing: -0.03em; }
+    h2 { font-size: 20px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; overflow: hidden; border-radius: 12px; }
+    th, td { border: 1px solid #d7e3f0; padding: 9px; text-align: left; vertical-align: top; background: #fff; }
+    th { background: var(--head); font-weight: 700; color: #2f4a67; }
+    tbody tr:nth-child(even) td { background: #fdf9f1; }
+    tbody tr:hover td { background: #e9f9f6; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .progress { width: 100%; height: 16px; background: #dfebf7; border-radius: 999px; overflow: hidden; }
+    .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, #1f8d57, #2dbd73); transition: width 0.15s ease-in-out; }
+    .small { font-size: 13px; color: var(--muted); }
+    .task-label { display:block; margin: 7px 0; padding: 9px 10px; background: linear-gradient(90deg, rgba(236, 247, 255, 0.85), rgba(255, 247, 235, 0.85)); border-radius: 10px; border: 1px solid #d9e8f7; }
+    a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    a:hover { text-decoration: underline; }
+    @keyframes drift {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(16px); }
+    }
+    @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card hero">
+      <h1>Generated Study Plan</h1>
+      <p><a href="/">Create another plan</a></p>
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <h2>Predicted Subject Priorities</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Priority Rank</th>
+              <th>Priority Level (1-5)</th>
+              <th>Days To Exam</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in priority_rows %}
+            <tr>
+              <td>{{ row["Subject"] }}</td>
+              <td>{{ row["Priority Rank"] }}</td>
+              <td>{{ row["Priority Level (1-5)"] }}</td>
+              <td>{{ row["Days To Exam"] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Weak Areas</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th>
+              <th>Difficulty</th>
+              <th>Previous Marks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in weak_rows %}
+            <tr>
+              <td>{{ row["Subject"] }}</td>
+              <td>{{ row["Difficulty"] }}</td>
+              <td>{{ row["Previous Marks"] }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Daily Study Schedule</h2>
+      {% if day_rows|length == 0 %}
+      <p>No schedule could be generated for the selected range.</p>
+      {% else %}
+      <table>
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Date</th>
+            <th>Subjects For The Day</th>
+            <th>Total Hours</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in day_rows %}
+          <tr>
+            <td>{{ row["day_label"] }}</td>
+            <td>{{ row["date"] }}</td>
+            <td>{{ row["subjects_for_day"] }}</td>
+            <td>{{ row["total_hours"] }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Today's Completion Checklist ({{ today_str }})</h2>
+      {% if today_rows|length == 0 %}
+      <p>No tasks scheduled for today.</p>
+      {% else %}
+      <div id="checklist">
+        {% for row in today_rows %}
+        <label class="small task-label">
+          <input class="task-box" type="checkbox" data-hours="{{ row['Study Hours'] }}" />
+          {{ row["Subject"] }} ({{ row["Study Hours"] }}h) - {{ row["Focus"] }}
+        </label>
+        {% endfor %}
+      </div>
+      <div class="progress" style="margin-top: 12px;">
+        <div id="progress-bar"></div>
+      </div>
+      <p id="progress-text" class="small">Completed 0.00h / {{ today_total_hours }}h (0.0%).</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <script>
+    const boxes = Array.from(document.querySelectorAll(".task-box"));
+    const totalHours = {{ today_total_hours }};
+    const progressBar = document.getElementById("progress-bar");
+    const progressText = document.getElementById("progress-text");
+
+    function updateProgress() {
+      let done = 0;
+      boxes.forEach((box) => {
+        if (box.checked) done += Number(box.dataset.hours || 0);
+      });
+      const pct = totalHours === 0 ? 0 : (done / totalHours) * 100;
+      if (progressBar) progressBar.style.width = `${Math.min(100, pct)}%`;
+      if (progressText) progressText.textContent = `Completed ${done.toFixed(2)}h / ${totalHours.toFixed(2)}h (${pct.toFixed(1)}%).`;
+    }
+
+    boxes.forEach((box) => box.addEventListener("change", updateProgress));
+  </script>
+</body>
+</html>
