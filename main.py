@@ -41,7 +41,7 @@ def build_priority_model() -> RandomForestRegressor:
 
     x_data = np.column_stack([difficulty, previous_marks, days_to_exam, target_gap])
     model = RandomForestRegressor(
-        n_estimators=240,
+        n_estimators=80,
         random_state=42,
         min_samples_leaf=3,
     )
@@ -143,7 +143,14 @@ def format_schedule_by_day(schedule: pd.DataFrame) -> List[dict]:
 
 app = FastAPI(title="ML Study Planner")
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
-PRIORITY_MODEL = build_priority_model()
+PRIORITY_MODEL: RandomForestRegressor | None = None
+
+
+def get_priority_model() -> RandomForestRegressor:
+    global PRIORITY_MODEL
+    if PRIORITY_MODEL is None:
+        PRIORITY_MODEL = build_priority_model()
+    return PRIORITY_MODEL
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -197,7 +204,7 @@ async def create_plan(
             )
         )
 
-    priority_frame = predict_priorities(subjects, target_score, PRIORITY_MODEL)
+    priority_frame = predict_priorities(subjects, target_score, get_priority_model())
     weak_areas = identify_weak_areas(priority_frame)
     schedule = generate_daily_schedule(priority_frame, available_hours, max(2, plan_days))
 
